@@ -1,0 +1,87 @@
+{
+  "scam_patterns": [
+    {
+      "id": 1,
+      "pattern": "free laptop",
+      "category": "scholarship",
+      "severity": "high",
+      "keywords": ["free laptop", "मुफ्त लैपटॉप", "free computer"],
+      "description": "Common scam promising free laptops to students"
+    },
+    {
+      "id": 2,
+      "pattern": "guaranteed job",
+      "category": "job",
+      "severity": "high",
+      "keywords": ["guaranteed job", "100% placement", "गारंटीड नौकरी"],
+      "description": "Fake job guarantee schemes"
+    },
+    {
+      "id": 3,
+      "pattern": "pay registration fee",
+      "category": "scholarship",
+      "severity": "high",
+      "keywords": ["pay fee", "registration amount", "शुल्क भुगतान", "पंजीकरण राशि"],
+      "description": "Legitimate government schemes never ask for upfront payment"
+    },
+    {
+      "id": 4,
+      "pattern": "click link immediately",
+      "category": "general",
+      "severity": "medium",
+      "keywords": ["click now", "urgent", "limited time", "तुरंत क्लिक करें"],
+      "description": "Urgency tactics used in phishing"
+    },
+    {
+      "id": 5,
+      "pattern": "send personal details",
+      "category": "general",
+      "severity": "high",
+      "keywords": ["send aadhar", "bank details", "आधार भेजें", "बैंक विवरण"],
+      "description": "Requests for sensitive personal information"
+    }
+  ],
+  "trusted_domains": [
+    "education.gov.in",
+    "ugc.ac.in",
+    "aicte-india.org",
+    "cbse.gov.in",
+    "nsp.gov.in",
+    "scholarships.gov.in",
+    "mhrd.gov.in",
+    "nic.in",
+    "india.gov.in"
+  ],
+  "verification_sources": [
+    {
+      "name": "Ministry of Education",
+      "url": "https://education.gov.in",
+      "api_endpoint": null,
+      "type": "official"
+    },
+    {
+      "name": "UGC",
+      "url": "https://ugc.ac.in",
+      "api_endpoint": null,
+      "type": "official"
+    },
+    {
+      "name": "AICTE",
+      "url": "https://aicte-india.org",
+      "api_endpoint": null,
+      "type": "official"
+    },
+    {
+      "name": "CBSE",
+      "url": "https://cbse.gov.in",
+      "api_endpoint": null,
+      "type": "official"
+    },
+    {
+      "name": "National Scholarship Portal",
+      "url": "https://scholarships.gov.in",
+      "api_endpoint": null,
+      "type": "official"
+    }
+  ]
+}

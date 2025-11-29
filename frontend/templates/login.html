@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Login - EduCheck AI{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh; padding: 20px;">
+    <div class="login-container"
+        style="background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 450px; width: 100%; padding: 40px;">
+        <div class="logo" style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: var(--gov-blue); font-size: 28px; margin-bottom: 10px;">🎓 EduCheck AI</h1>
+            <p style="color: #64748b;">Secure Login with OTP</p>
+        </div>
+
+        <div id="message" class="message"
+            style="display: none; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px;"></div>
+
+        <a href="/api/auth/login/google" class="btn btn-google"
+            style="text-decoration: none; background: white; color: #333; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; border-radius: 8px; margin-bottom: 20px; transition: all 0.3s;">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="20"
+                height="20">
+            Continue with Google
+        </a>
+
+        <div style="text-align: center; margin-bottom: 20px; color: #64748b; font-size: 14px; position: relative;">
+            <span style="background: white; padding: 0 10px; position: relative; z-index: 1;">OR</span>
+            <div style="position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: #e2e8f0; z-index: 0;">
+            </div>
+        </div>
+
+        <!-- Tab Buttons -->
+        <div class="tab-buttons"
+            style="display: flex; gap: 10px; margin-bottom: 30px; background: #f1f5f9; padding: 5px; border-radius: 12px;">
+            <button class="tab-button active" onclick="switchTab('email')"
+                style="flex: 1; padding: 10px; border: none; background: white; color: var(--gov-blue); border-radius: 8px; cursor: pointer; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                📧 Email
+            </button>
+            <button class="tab-button" onclick="switchTab('phone')"
+                style="flex: 1; padding: 10px; border: none; background: transparent; color: #64748b; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                📱 Phone
+            </button>
+        </div>
+
+        <!-- Email Tab -->
+        <div id="email-tab" class="tab-content active">
+            <div id="email-request-section">
+                <form id="email-request-form" onsubmit="requestOTP(event, 'email')">
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="email"
+                            style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">Email
+                            Address</label>
+                        <input type="email" id="email" name="email" placeholder="your.email@example.com" required
+                            style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="email-name"
+                            style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">Name
+                            (Optional)</label>
+                        <input type="text" id="email-name" name="name" placeholder="Your Name"
+                            style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px;">
+                    </div>
+                    <button type="submit" class="btn btn-gov" id="email-request-btn"
+                        style="width: 100%; padding: 12px; font-size: 16px;">
+                        Send OTP
+                    </button>
+                </form>
+            </div>
+
+            <div id="email-otp-section" class="otp-section" style="display: none;">
+                <p style="text-align: center; color: #64748b; margin-bottom: 20px;">
+                    Enter the 6-digit OTP sent to<br>
+                    <strong id="email-display"></strong>
+                </p>
+                <form id="email-verify-form" onsubmit="verifyOTP(event, 'email')">
+                    <div class="otp-inputs" style="display: flex; gap: 8px; justify-content: center; margin: 20px 0;">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" required
+                            style="width: 45px; height: 50px; text-align: center; font-size: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" required
+                            style="width: 45px; height: 50px; text-align: center; font-size: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" required
+                            style="width: 45px; height: 50px; text-align: center; font-size: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" required
+                            style="width: 45px; height: 50px; text-align: center; font-size: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" required
+                            style="width: 45px; height: 50px; text-align: center; font-size: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" required
+                            style="width: 45px; height: 50px; text-align: center; font-size: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                    </div>
+                    <div class="timer" id="email-timer" style="text-align: center; margin-bottom: 15px; color: #666;">
+                    </div>
+                    <button type="submit" class="btn btn-gov" id="email-verify-btn"
+                        style="width: 100%; padding: 12px; margin-bottom: 10px;">
+                        Verify & Login
+                    </button>
+                    <button type="button" class="btn btn-gov-secondary" onclick="resendOTP('email')"
+                        id="email-resend-btn" style="width: 100%; padding: 12px; margin-bottom: 10px;">
+                        Resend OTP
+                    </button>
+                    <button type="button" class="btn btn-gov-secondary" onclick="backToRequest('email')"
+                        style="width: 100%; padding: 12px;">
+                        ← Back
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Phone Tab -->
+        <div id="phone-tab" class="tab-content" style="display: none;">
+            <div id="phone-request-section">
+                <form id="phone-request-form" onsubmit="requestOTP(event, 'phone')">
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="phone"
+                            style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">Phone
+                            Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="+91 9876543210" required
+                            style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="phone-name"
+                            style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">Name
+                            (Optional)</label>
+                        <input type="text" id="phone-name" name="name" placeholder="Your Name"
+                            style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px;">
+                    </div>
+                    <button type="submit" class="btn btn-gov" id="phone-request-btn"
+                        style="width: 100%; padding: 12px; font-size: 16px;">
+                        Send OTP
+                    </button>
+                </form>
+            </div>
+
+            <div id="phone-otp-section" class="otp-section" style="display: none;">
+                <p style="text-align: center; color: #64748b; margin-bottom: 20px;">
+                    Enter the 6-digit OTP sent to<br>
+                    <strong id="phone-display"></strong>
+                </p>
+                <form id="phone-verify-form" onsubmit="verifyOTP(event, 'phone')">
+                    <div class="otp-inputs" style="display: flex; gap: 8px; justify-content: center; margin: 20px 0;">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" required
+                            style="width: 45px; height: 50px; text-align: center; font-size: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" required
+                            style="width: 45px; height: 50px; text-align: center; font-size: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" required
+                            style="width: 45px; height: 50px; text-align: center; font-size: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" required
+                            style="width: 45px; height: 50px; text-align: center; font-size: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" required
+                            style="width: 45px; height: 50px; text-align: center; font-size: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" required
+                            style="width: 45px; height: 50px; text-align: center; font-size: 20px; border: 1px solid #ddd; border-radius: 8px;">
+                    </div>
+                    <div class="timer" id="phone-timer" style="text-align: center; margin-bottom: 15px; color: #666;">
+                    </div>
+                    <button type="submit" class="btn btn-gov" id="phone-verify-btn"
+                        style="width: 100%; padding: 12px; margin-bottom: 10px;">
+                        Verify & Login
+                    </button>
+                    <button type="button" class="btn btn-gov-secondary" onclick="resendOTP('phone')"
+                        id="phone-resend-btn" style="width: 100%; padding: 12px; margin-bottom: 10px;">
+                        Resend OTP
+                    </button>
+                    <button type="button" class="btn btn-gov-secondary" onclick="backToRequest('phone')"
+                        style="width: 100%; padding: 12px;">
+                        ← Back
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+<script>
+    // Tab switching logic for the new inline styles
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.tab-button').forEach(el => {
+            el.style.background = 'transparent';
+            el.style.color = '#64748b';
+            el.style.boxShadow = 'none';
+        });
+
+        document.getElementById(tab + '-tab').style.display = 'block';
+        const activeBtn = document.querySelector(`button[onclick="switchTab('${tab}')"]`);
+        activeBtn.style.background = 'white';
+        activeBtn.style.color = 'var(--gov-blue)';
+        activeBtn.style.boxShadow = '0 2px 4px rgba(0,0,0,0.05)';
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="voice-recorder">
+    <h2>Voice Verification</h2>
+    <p>Speak your query in your preferred language (Hindi, Marathi, Tamil, etc.)</p>
+
+    <div style="margin: 40px 0;">
+        <button id="record-btn" class="mic-btn">
+            <i class="fas fa-microphone"></i>
+        </button>
+        <p id="status-text" style="margin-top: 10px; font-weight: 500;">Tap microphone to start</p>
+    </div>
+
+    <div id="transcription-box" style="max-width: 600px; margin: 0 auto; display: none;">
+        <h3>You said:</h3>
+        <p id="transcribed-text"
+            style="font-style: italic; color: #555; background: #f1f1f1; padding: 15px; border-radius: 4px;"></p>
+
+        <div style="margin-top: 20px;">
+            <button id="verify-voice-btn" class="btn-gov">Verify This</button>
+            <button id="retry-btn" class="btn-gov btn-gov-secondary">Try Again</button>
+        </div>
+    </div>
+</div>
+
+<!-- Reusing the result container logic via JS or a shared partial would be better, but keeping it simple here -->
+<div id="voice-result-container" class="verification-box" style="display: none; margin-top: 30px;">
+    <!-- Results will be injected here similar to verification.html -->
+    <div id="voice-loading" style="display: none; text-align: center;">
+        <i class="fas fa-spinner fa-spin fa-2x" style="color: var(--gov-blue);"></i>
+    </div>
+    <div id="voice-result-content"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const recordBtn = document.getElementById('record-btn');
+    const statusText = document.getElementById('status-text');
+    const transcriptionBox = document.getElementById('transcription-box');
+    const transcribedText = document.getElementById('transcribed-text');
+
+    let recognition;
+
+    if ('webkitSpeechRecognition' in window) {
+        recognition = new webkitSpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        // Default to Hindi for demo, but should be selectable
+        recognition.lang = 'hi-IN';
+
+        recognition.onstart = () => {
+            recordBtn.classList.add('recording');
+            statusText.textContent = "Listening...";
+        };
+
+        recognition.onend = () => {
+            recordBtn.classList.remove('recording');
+            statusText.textContent = "Tap microphone to start";
+        };
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            transcribedText.textContent = transcript;
+            transcriptionBox.style.display = 'block';
+        };
+
+        recordBtn.addEventListener('click', () => {
+            recognition.start();
+        });
+
+    } else {
+        statusText.textContent = "Speech recognition not supported in this browser.";
+        recordBtn.disabled = true;
+    }
+
+    document.getElementById('retry-btn').addEventListener('click', () => {
+        transcriptionBox.style.display = 'none';
+        document.getElementById('voice-result-container').style.display = 'none';
+    });
+
+    document.getElementById('verify-voice-btn').addEventListener('click', async () => {
+        const text = transcribedText.textContent;
+        const resultContainer = document.getElementById('voice-result-container');
+        const resultContent = document.getElementById('voice-result-content');
+        const loading = document.getElementById('voice-loading');
+
+        resultContainer.style.display = 'block';
+        loading.style.display = 'block';
+        resultContent.innerHTML = '';
+
+        try {
+            const response = await fetch('/api/check', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: text, language: 'hi' }) // Sending as Hindi
+            });
+
+            const data = await response.json();
+
+            // Simple result display for voice
+            resultContent.innerHTML = `
+                <h3 style="color: ${data.status === 'Verified' ? 'green' : 'red'}">${data.status}</h3>
+                <p>${data.explanation}</p>
+            `;
+
+            // Text to Speech for the result
+            const utterance = new SpeechSynthesisUtterance(data.explanation);
+            utterance.lang = 'hi-IN'; // Speak back in Hindi
+            window.speechSynthesis.speak(utterance);
+
+        } catch (error) {
+            console.error(error);
+            resultContent.innerHTML = '<p style="color: red">Error verifying claim.</p>';
+        } finally {
+            loading.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

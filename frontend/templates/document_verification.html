@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}Document Verification - EduCheck AI{% endblock %}
+
+{% block content %}
+<div class="verification-box"
+    style="max-width: 900px; margin: 40px auto; padding: 30px; background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.08);">
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h2 style="color: var(--gov-blue); font-size: 2rem; margin-bottom: 10px;">
+            <i class="fas fa-shield-alt"></i> Smart Document Verification
+        </h2>
+        <p style="color: #64748b; font-size: 1.1rem;">
+            Upload your official documents for instant AI-powered verification.
+        </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+        <!-- Left Column: Upload -->
+        <div>
+            <div class="upload-area" id="drop-zone"
+                style="border: 2px dashed #cbd5e1; border-radius: 12px; padding: 40px; text-align: center; cursor: pointer; transition: all 0.3s; background: #f8fafc;">
+                <div
+                    style="width: 60px; height: 60px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                    <i class="fas fa-cloud-upload-alt fa-2x" style="color: #64748b;"></i>
+                </div>
+                <h3 style="margin: 0 0 10px; color: #334155; font-size: 1.2rem;">Upload Document</h3>
+                <p style="margin: 0; color: #94a3b8; font-size: 0.9rem;">Drag & drop or click to browse</p>
+                <p style="margin-top: 5px; font-size: 0.8rem; color: #94a3b8;">Supports JPG, PNG, PDF (Max 5MB)</p>
+                <input type="file" id="file-input" accept="image/*,application/pdf" style="display: none;">
+            </div>
+
+            <button id="verify-btn" class="btn-gov"
+                style="width: 100%; margin-top: 20px; padding: 14px; font-size: 1.1rem; display: none;">
+                Verify Document
+            </button>
+        </div>
+
+        <!-- Right Column: Preview & Result -->
+        <div>
+            <!-- Supported Documents Hint -->
+            <div id="supported-docs-card"
+                style="background: #f0f9ff; border: 1px solid #bce3eb; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+                <h4 style="margin: 0 0 10px; color: #0c4a6e; display: flex; align-items: center;">
+                    <i class="fas fa-info-circle" style="margin-right: 8px;"></i> Supported Documents
+                </h4>
+                <ul style="margin: 0; padding-left: 20px; color: #334155; font-size: 0.95rem; line-height: 1.6;">
+                    <li><strong>Aadhaar Card</strong> (Front/Back)</li>
+                    <li><strong>PAN Card</strong> (Permanent Account Number)</li>
+                    <li><strong>Voter ID</strong> (EPIC Card)</li>
+                    <li><strong>Driving License</strong></li>
+                    <li><strong>10th/12th Marksheet</strong> (CBSE/State Boards)</li>
+                    <li><strong>Caste/Income Certificate</strong></li>
+                </ul>
+                <p style="margin: 10px 0 0; font-size: 0.85rem; color: #64748b;">
+                    * Ensure the image is clear and text is readable.<br>
+                    * Supports <strong>JPG, PNG, PDF</strong> formats.
+                </p>
+            </div>
+
+            <div id="preview-container" style="display: none; margin-bottom: 20px;">
+                <h4 style="margin: 0 0 10px; color: #334155;">Document Preview</h4>
+                <img id="image-preview" src="" alt="Preview"
+                    style="width: 100%; max-height: 300px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0;">
+            </div>
+
+            <div id="loading" style="display: none; text-align: center; padding: 40px;">
+                <i class="fas fa-circle-notch fa-spin fa-3x" style="color: var(--gov-blue);"></i>
+                <p style="margin-top: 15px; color: #64748b; font-weight: 500;">Analyzing document structure...</p>
+                <p style="font-size: 0.9rem; color: #94a3b8;">Checking for tampering & extracting data</p>
+            </div>
+
+            <div id="result-card"
+                style="display: none; background: white; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+                <div id="status-header"
+                    style="padding: 15px 20px; color: white; font-weight: 600; display: flex; justify-content: space-between; align-items: center;">
+                    <span id="status-text">Verified</span>
+                    <i id="status-icon" class="fas fa-check-circle"></i>
+                </div>
+
+                <div style="padding: 20px;">
+                    <div style="margin-bottom: 15px;">
+                        <span
+                            style="font-size: 0.85rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Document
+                            Type</span>
+                        <div id="res-doc-type" style="font-weight: 600; color: #334155; font-size: 1.1rem;">-</div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                        <div>
+                            <span style="font-size: 0.85rem; color: #64748b;">Confidence</span>
+                            <div id="res-confidence" style="font-weight: 600; color: #334155;">-</div>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.85rem; color: #64748b;">Quality Check</span>
+                            <div id="res-quality" style="font-weight: 600; color: #334155;">-</div>
+                        </div>
+                    </div>
+
+                    <div style="background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                        <h5 style="margin: 0 0 10px; color: #475569;">Extracted Data</h5>
+                        <ul id="extracted-list"
+                            style="margin: 0; padding-left: 20px; color: #334155; font-size: 0.95rem;">
+                        </ul>
+                    </div>
+
+                    <div id="suggestion-box" style="font-size: 0.9rem; color: #64748b; font-style: italic;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .status-verified {
+        background: #10b981;
+    }
+
+    .status-mismatch {
+        background: #f59e0b;
+    }
+
+    .status-fake {
+        background: #ef4444;
+    }
+
+    .status-poor {
+        background: #64748b;
+    }
+
+    .status-error {
+        background: #dc2626;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const previewContainer = document.getElementById('preview-container');
+    const imagePreview = document.getElementById('image-preview');
+    const verifyBtn = document.getElementById('verify-btn');
+    const loading = document.getElementById('loading');
+    const resultCard = document.getElementById('result-card');
+
+    let currentFile = null;
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = 'var(--gov-blue)';
+        dropZone.style.background = '#f0f7ff';
+    });
+
+    dropZone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#cbd5e1';
+        dropZone.style.background = '#f8fafc';
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#cbd5e1';
+        dropZone.style.background = '#f8fafc';
+        if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) handleFile(e.target.files[0]);
+    });
+
+    function handleFile(file) {
+        if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
+            alert('Please upload an image file (JPG/PNG) or PDF.');
+            return;
+        }
+        currentFile = file;
+
+        if (file.type === 'application/pdf') {
+            imagePreview.src = 'https://upload.wikimedia.org/wikipedia/commons/8/87/PDF_file_icon.svg';
+            imagePreview.style.width = '100px';
+            imagePreview.style.objectFit = 'contain';
+        } else {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imagePreview.src = e.target.result;
+                imagePreview.style.width = '100%';
+                imagePreview.style.objectFit = 'contain';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        previewContainer.style.display = 'block';
+        verifyBtn.style.display = 'block';
+        resultCard.style.display = 'none';
+    }
+
+    verifyBtn.addEventListener('click', async () => {
+        if (!currentFile) return;
+
+        loading.style.display = 'block';
+        resultCard.style.display = 'none';
+        verifyBtn.disabled = true;
+
+        const formData = new FormData();
+        formData.append('file', currentFile);
+
+        try {
+            const response = await fetch('/api/verify-document', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                renderResult(data);
+            } else {
+                alert('Verification failed: ' + (data.error || 'Unknown error'));
+            }
+
+        } catch (error) {
+            console.error(error);
+            alert('An error occurred during verification.');
+        } finally {
+            loading.style.display = 'none';
+            verifyBtn.disabled = false;
+        }
+    });
+
+    function renderResult(data) {
+        const header = document.getElementById('status-header');
+        const text = document.getElementById('status-text');
+        const icon = document.getElementById('status-icon');
+
+        // Reset classes
+        header.className = '';
+
+        if (data.status === 'verified') {
+            header.classList.add('status-verified');
+            text.textContent = 'Document Verified';
+            icon.className = 'fas fa-check-circle';
+        } else if (data.status === 'mismatch') {
+            header.classList.add('status-mismatch');
+            text.textContent = 'Data Mismatch';
+            icon.className = 'fas fa-exclamation-triangle';
+        } else if (data.status === 'fake') {
+            header.classList.add('status-fake');
+            text.textContent = 'Verification Failed';
+            icon.className = 'fas fa-times-circle';
+        } else if (data.status === 'error') {
+            header.classList.add('status-error');
+            text.textContent = 'System Error';
+            icon.className = 'fas fa-bug';
+        } else {
+            header.classList.add('status-poor');
+            text.textContent = 'Poor Quality';
+            icon.className = 'fas fa-eye-slash';
+        }
+
+        document.getElementById('res-doc-type').textContent = data.extracted_data.document_type || 'Unknown';
+        document.getElementById('res-confidence').textContent = data.confidence_score + '%';
+
+        const quality = data.quality_check.is_blurred ? 'Blurred' : 'Clear';
+        document.getElementById('res-quality').textContent = quality;
+        document.getElementById('res-quality').style.color = data.quality_check.is_blurred ? '#ef4444' : '#10b981';
+
+        const list = document.getElementById('extracted-list');
+        list.innerHTML = '';
+
+        // Helper to format keys
+        const formatKey = (key) => key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+        // Prioritize important fields
+        const priorityFields = ['name', 'father_name', 'dob', 'id_number', 'gender', 'pincode'];
+
+        priorityFields.forEach(key => {
+            if (data.extracted_data[key]) {
+                const li = document.createElement('li');
+                li.style.marginBottom = '8px';
+                li.innerHTML = `<span style="color: #64748b; font-size: 0.85rem;">${formatKey(key)}:</span> <br> <strong style="color: #334155;">${data.extracted_data[key]}</strong>`;
+                list.appendChild(li);
+            }
+        });
+
+        // Add remaining fields
+        for (const [key, value] of Object.entries(data.extracted_data)) {
+            if (!priorityFields.includes(key) && key !== 'document_type' && key !== 'raw_text_snippet' && key !== 'potential_name') {
+                const li = document.createElement('li');
+                li.style.marginBottom = '8px';
+                li.innerHTML = `<span style="color: #64748b; font-size: 0.85rem;">${formatKey(key)}:</span> <br> <strong style="color: #334155;">${value}</strong>`;
+                list.appendChild(li);
+            }
+        }
+
+        // Show Raw Text Snippet
+        if (data.extracted_data.raw_text_snippet) {
+            const details = document.createElement('details');
+            details.style.marginTop = '15px';
+            details.style.fontSize = '0.8rem';
+            details.style.color = '#94a3b8';
+            details.innerHTML = `<summary style="cursor: pointer;">View Raw Text Snippet</summary><p style="margin-top: 5px; background: #f1f5f9; padding: 10px; border-radius: 4px; font-family: monospace;">${data.extracted_data.raw_text_snippet}</p>`;
+            list.appendChild(details);
+        }
+
+        document.getElementById('suggestion-box').textContent = data.suggestion;
+        resultCard.style.display = 'block';
+    }
+</script>
+{% endblock %}

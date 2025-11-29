@@ -1,0 +1,124 @@
+:root {
+    --gov-blue: #003366;
+    --gov-orange: #FF9933;
+    --gov-green: #138808;
+    --gov-light-gray: #f1f1f1;
+    --gov-dark-gray: #333333;
+    --gov-white: #ffffff;
+    --font-primary: 'Roboto', sans-serif;
+}
+
+body {
+    font-family: var(--font-primary);
+    margin: 0;
+    padding: 0;
+    background-color: var(--gov-light-gray);
+    color: var(--gov-dark-gray);
+}
+
+.gov-header {
+    background-color: var(--gov-white);
+    border-bottom: 4px solid var(--gov-orange);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.gov-logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.gov-logo img {
+    height: 50px;
+}
+
+.gov-title h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--gov-blue);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.gov-title span {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--gov-dark-gray);
+    font-weight: normal;
+}
+
+.gov-nav {
+    background-color: var(--gov-blue);
+    color: white;
+    padding: 10px 0;
+}
+
+.gov-nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+}
+
+.gov-nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 1rem;
+    padding: 5px 10px;
+    transition: background-color 0.3s;
+}
+
+.gov-nav a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.gov-container {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    min-height: 60vh;
+}
+
+.gov-footer {
+    background-color: var(--gov-dark-gray);
+    color: white;
+    padding: 20px;
+    text-align: center;
+    margin-top: 40px;
+    border-top: 4px solid var(--gov-green);
+}
+
+.btn-gov {
+    background-color: var(--gov-blue);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s;
+}
+
+.btn-gov:hover {
+    background-color: #002244;
+}
+
+.btn-gov-secondary {
+    background-color: var(--gov-orange);
+    color: white;
+}
+
+.btn-gov-secondary:hover {
+    background-color: #e68a00;
+}

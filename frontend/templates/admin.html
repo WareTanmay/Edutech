@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="gov-container">
+    <h2 style="border-bottom: 2px solid #ddd; padding-bottom: 10px;">Admin Dashboard</h2>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px;">
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 5px solid var(--gov-blue);">
+            <h3>Total Verifications</h3>
+            <p style="font-size: 2rem; font-weight: bold;">1,245</p>
+        </div>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 5px solid #d32f2f;">
+            <h3>Scams Detected</h3>
+            <p style="font-size: 2rem; font-weight: bold;">320</p>
+        </div>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 5px solid var(--gov-green);">
+            <h3>Verified Claims</h3>
+            <p style="font-size: 2rem; font-weight: bold;">850</p>
+        </div>
+    </div>
+
+    <h3 style="margin-top: 40px;">Recent Flags</h3>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+        <thead>
+            <tr style="background: var(--gov-blue); color: white;">
+                <th style="padding: 10px; text-align: left;">ID</th>
+                <th style="padding: 10px; text-align: left;">Claim Text</th>
+                <th style="padding: 10px; text-align: left;">Status</th>
+                <th style="padding: 10px; text-align: left;">Date</th>
+                <th style="padding: 10px; text-align: left;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="border-bottom: 1px solid #ddd;">
+                <td style="padding: 10px;">1023</td>
+                <td style="padding: 10px;">Free laptop scheme 2025 registration link...</td>
+                <td style="padding: 10px;"><span
+                        style="background: #d32f2f; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">Fake</span>
+                </td>
+                <td style="padding: 10px;">2025-11-26</td>
+                <td style="padding: 10px;"><button class="btn-gov"
+                        style="padding: 5px 10px; font-size: 0.8rem;">Review</button></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #ddd;">
+                <td style="padding: 10px;">1024</td>
+                <td style="padding: 10px;">CBSE Class 10 Exam Dates Announced...</td>
+                <td style="padding: 10px;"><span
+                        style="background: var(--gov-green); color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">Verified</span>
+                </td>
+                <td style="padding: 10px;">2025-11-26</td>
+                <td style="padding: 10px;"><button class="btn-gov"
+                        style="padding: 5px 10px; font-size: 0.8rem;">Review</button></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}
